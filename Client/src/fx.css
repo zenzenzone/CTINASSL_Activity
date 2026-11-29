@@ -1,0 +1,142 @@
+/* ===== shared effect styles (colors per theme live in theme.css) ===== */
+:root {
+  --rgb: linear-gradient(90deg, #8b3dff, #4338ca, #2f7bff, #4da3ff, #8b3dff);
+  --panel: #ffffff;
+  --panel-text: #0b2a66;
+  --panel-border: #cfe0ff;
+}
+
+.starfield { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.app, .shop-page { position: relative; z-index: 1; }
+
+/* scroll reveal + animated heading underline */
+.reveal { opacity: 0; transform: translateY(34px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.in-view { opacity: 1; transform: none; }
+.categories h2::after, .section-heading h2::after {
+  content: ''; display: block; height: 3px; width: 0; margin: 10px auto 0;
+  background: var(--rgb); border-radius: 3px; transition: width 0.9s ease 0.3s;
+}
+.reveal.in-view h2::after { width: 90px; }
+
+/* hero: glitch title + mouse parallax */
+.glitch { position: relative; display: inline-block; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; overflow: hidden;
+}
+.glitch::before { color: #2f7bff; clip-path: inset(0 0 55% 0); animation: glitch-a 2.6s infinite steps(1); }
+.glitch::after { color: #8b3dff; clip-path: inset(55% 0 0 0); animation: glitch-b 2.1s infinite steps(1); }
+@keyframes glitch-a { 0%, 90%, 100% { transform: translate(0); } 92% { transform: translate(-4px, 1px); } 96% { transform: translate(3px, -1px); } }
+@keyframes glitch-b { 0%, 88%, 100% { transform: translate(0); } 90% { transform: translate(4px, -1px); } 94% { transform: translate(-3px, 1px); } }
+.hero-visual {
+  transform: translate(calc(var(--mx, 0) * 34px), calc(var(--my, 0) * 34px));
+  transition: transform 0.2s ease-out;
+}
+
+/* 3D tilt cards */
+.shop-product-card.tilt, .product-card.tilt {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.12s ease-out, box-shadow 0.3s;
+  will-change: transform;
+}
+.shop-product-card.tilt:hover, .product-card.tilt:hover {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) scale(1.02);
+}
+
+/* fly to cart + toast */
+.fly-item { position: fixed; z-index: 300; pointer-events: none; border-radius: 10px; object-fit: cover; }
+.cart-bump { animation: bump 0.4s; }
+@keyframes bump { 40% { transform: scale(1.25); } }
+button.cart-button, button.shop-cart { border: none; cursor: pointer; font: inherit; font-weight: bold; }
+.toast {
+  position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 170;
+  padding: 12px 22px; border-radius: 999px; background: #0b1f4a; color: #fff; font-weight: 700;
+  border: 1px solid #2f7bff; box-shadow: 0 0 20px rgba(47, 123, 255, 0.6); animation: toast-in 0.3s ease;
+}
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 20px); } }
+
+/* generic button used by drawer + mission screen */
+.fx-btn {
+  display: block; padding: 12px 22px; border-radius: 6px; background: #174ea6; color: #fff;
+  font-weight: 700; text-decoration: none; text-align: center; border: none; cursor: pointer;
+}
+.fx-btn.ghost { background: transparent; border: 2px solid currentColor; color: inherit; }
+
+/* cart drawer ("inventory") */
+.drawer-overlay {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 150;
+  opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+}
+.drawer-overlay.open { opacity: 1; visibility: visible; }
+.drawer {
+  position: fixed; top: 0; right: 0; height: 100%; width: min(400px, 100%); z-index: 160;
+  display: flex; flex-direction: column; text-align: left; font-family: Arial, sans-serif;
+  background: var(--panel); color: var(--panel-text); border-left: 2px solid var(--panel-border);
+  transform: translateX(100%); visibility: hidden; transition: transform 0.35s ease, visibility 0.35s;
+}
+.drawer.open { transform: translateX(0); visibility: visible; }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 20px; }
+.drawer-head h2 { font-size: 18px; letter-spacing: 2px; margin: 0; }
+.drawer-head button { background: none; border: none; color: inherit; font-size: 22px; cursor: pointer; }
+.drawer-xp { padding: 0 20px 16px; font-size: 13px; }
+.xp-bar { height: 10px; border-radius: 6px; background: rgba(120, 140, 200, 0.3); overflow: hidden; margin-top: 8px; }
+.xp-bar div { height: 100%; background: var(--rgb); background-size: 200% 100%; transition: width 0.5s ease; animation: rgb-slide 3s linear infinite; }
+@keyframes rgb-slide { to { background-position: 200% 0; } }
+.drawer-items { flex: 1; overflow-y: auto; padding: 0 20px; }
+.drawer-empty { opacity: 0.7; margin-top: 30px; text-align: center; }
+.drawer-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--panel-border); }
+.drawer-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; }
+.drawer-item strong, .drawer-item span { display: block; }
+.drawer-item span { margin: 4px 0 8px; opacity: 0.8; }
+.drawer-qty { display: flex; align-items: center; gap: 8px; }
+.drawer-qty button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--panel-border); background: transparent; color: inherit; cursor: pointer; }
+.drawer-qty .drawer-remove { width: auto; padding: 0 8px; margin-left: 6px; font-size: 12px; }
+.drawer-foot { padding: 20px; display: grid; gap: 10px; border-top: 1px solid var(--panel-border); }
+.drawer-foot h3 { margin: 0 0 4px; }
+
+/* mission complete */
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 120; }
+.confetti span { position: absolute; top: -20px; width: 10px; height: 16px; opacity: 0.9; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); } }
+.mission { text-align: center; }
+.mission-small { letter-spacing: 4px; font-size: 13px; }
+.mission-title {
+  font-size: clamp(36px, 8vw, 72px); margin: 10px 0; background: var(--rgb); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: rgb-slide 4s linear infinite;
+}
+.mission-xp { font-size: 22px; font-weight: 800; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.mission-loot { max-width: 420px; margin: 28px auto; padding: 18px 22px; border: 1px solid var(--panel-border); border-radius: 12px; text-align: left; }
+.mission-loot ul { list-style: none; margin: 10px 0; padding: 0; }
+.mission-loot li { display: flex; justify-content: space-between; padding: 6px 0; }
+.mission-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.mission-actions .fx-btn { min-width: 160px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .glitch::before, .glitch::after, .mission-title, .mission-xp, .xp-bar div { animation: none; }
+  .confetti { display: none; }
+}
+
+/* nav right side + login/signup */
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.auth-links { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+.auth-links a, .auth-links button { background: none; border: none; color: inherit; cursor: pointer; font: inherit; text-decoration: none; }
+.auth-links .auth-signup { border: 1px solid currentColor; padding: 6px 12px; border-radius: 6px; }
+.auth-wrap { display: flex; justify-content: center; }
+.auth-card {
+  width: min(420px, 100%); padding: 34px; border-radius: 14px; text-align: left;
+  background: var(--panel); color: var(--panel-text); border: 1px solid var(--panel-border);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+.auth-card h1 { font-size: 26px; margin: 6px 0 22px; }
+.auth-small { font-size: 12px; letter-spacing: 3px; opacity: 0.7; }
+.auth-card input {
+  display: block; width: 100%; box-sizing: border-box; padding: 13px; margin-bottom: 14px;
+  border-radius: 6px; border: 1px solid var(--panel-border); background: transparent; color: inherit; font-size: 15px;
+}
+.auth-card .fx-btn { width: 100%; }
+.auth-card .fx-btn:disabled { opacity: 0.6; cursor: wait; }
+.auth-error { color: #ff6b81; font-size: 14px; margin: 0 0 12px; }
+.auth-switch { margin-top: 18px; font-size: 14px; text-align: center; }
+.auth-switch a { color: inherit; font-weight: 700; }
+@media (max-width: 800px) { .auth-links span { display: none; } }

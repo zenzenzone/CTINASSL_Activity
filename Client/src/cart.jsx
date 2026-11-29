@@ -1,43 +1,53 @@
-
-import './Shop.css'
+import { Link } from 'react-router-dom'
+import './shop.css'
+import { useCart } from './CartContext.jsx'
+import ShopNavbar from './ShopNavbar.jsx'
 
 function Cart() {
+  const { cart, updateQty, removeFromCart, total } = useCart()
+
   return (
     <div className="shop-page">
-      <header className="shop-navbar">
-        <a href="/" className="shop-logo">GAME<span>HUB</span></a>
-        <nav>
-          <a href="/">Home</a>
-          <a href="/shop">Shop</a>
-          <a href="/cart">Cart</a>
-        </nav>
-      </header>
+      <ShopNavbar />
 
       <main className="shop-content">
         <h1>MY SHOPPING CART</h1>
 
-        <div className="shop-product-card">
-          <div className="shop-product-image">
-            <img src="/src/assets/headset.jpg" alt="Gaming Headset" />
-          </div>
-          <div className="shop-product-info">
-            <h3>Gaming Headset</h3>
-            <p>₱1,499</p>
-            <p>Quantity: 1</p>
-            <button onClick={() => alert('Item removed!')}>
-              REMOVE ITEM
-            </button>
-          </div>
-        </div>
+        {cart.length === 0 ? (
+          <>
+            <p style={{ margin: '20px 0' }}>Your cart is empty.</p>
+            <Link to="/shop">Go to shop</Link>
+          </>
+        ) : (
+          <>
+            {cart.map((item) => (
+              <div className="shop-product-card" key={item.id} style={{ marginBottom: '20px' }}>
+                <div className="shop-product-image">
+                  <img src={item.image} alt={item.name} />
+                </div>
+                <div className="shop-product-info">
+                  <h3>{item.name}</h3>
+                  <p>₱{item.price.toLocaleString('en-PH')}</p>
+                  <p>
+                    Quantity:{' '}
+                    <button onClick={() => updateQty(item.id, item.qty - 1)}>-</button>
+                    {' '}{item.qty}{' '}
+                    <button onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
+                  </p>
+                  <p>Item total: ₱{(item.price * item.qty).toLocaleString('en-PH')}</p>
+                  <button onClick={() => removeFromCart(item.id)}>REMOVE ITEM</button>
+                </div>
+              </div>
+            ))}
 
-        <div style={{ marginTop: '30px' }}>
-          <h2>Subtotal: ₱1,499</h2>
-          <a href="/checkout">
-            <button className="shop-product-info button">
-              PROCEED TO CHECKOUT
-            </button>
-          </a>
-        </div>
+            <div style={{ marginTop: '30px' }}>
+              <h2>Subtotal: ₱{total.toLocaleString('en-PH')}</h2>
+              <Link to="/checkout">
+                <button className="shop-product-info button">PROCEED TO CHECKOUT</button>
+              </Link>
+            </div>
+          </>
+        )}
       </main>
     </div>
   )

@@ -1,0 +1,78 @@
+/* ===== DAY MODE: soft arcade ===== */
+[data-theme='day'] body { background: linear-gradient(160deg, #dbe9ff 0%, #ece4ff 50%, #fff6d6 100%) fixed; }
+
+/* faint dot grid + slowly drifting color glows */
+[data-theme='day'] body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(rgba(23, 78, 166, 0.13) 1.2px, transparent 1.2px);
+  background-size: 26px 26px;
+}
+[data-theme='day'] body::after {
+  content: ''; position: fixed; inset: -10%; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(255, 197, 66, 0.38), transparent 28%),
+    radial-gradient(circle at 88% 30%, rgba(124, 100, 255, 0.28), transparent 30%),
+    radial-gradient(circle at 50% 90%, rgba(47, 123, 255, 0.26), transparent 32%);
+  animation: day-drift 18s ease-in-out infinite alternate;
+}
+@keyframes day-drift { to { transform: translate(3%, 2%) scale(1.06); } }
+
+/* let the background show through */
+[data-theme='day'] .app, [data-theme='day'] .shop-page, [data-theme='day'] .categories { background: transparent; }
+[data-theme='day'] .products-section { background: rgba(255, 255, 255, 0.45); }
+
+/* glassy navbars */
+[data-theme='day'] .navbar, [data-theme='day'] .shop-navbar {
+  background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px);
+  color: #174ea6; box-shadow: 0 4px 20px rgba(23, 78, 166, 0.12);
+}
+[data-theme='day'] .logo { color: #174ea6; }
+[data-theme='day'] .navbar nav a { color: #174ea6; }
+[data-theme='day'] .navbar nav a:hover, [data-theme='day'] .shop-navbar nav a:hover { color: #c78f00; }
+
+/* hero, banner, promo, footer */
+[data-theme='day'] .hero-section, [data-theme='day'] .shop-banner {
+  background: linear-gradient(135deg, #3b82f6 0%, #7a6cff 60%, #a35cff 100%);
+  border-radius: 0 0 40px 40px; box-shadow: 0 12px 30px rgba(91, 75, 214, 0.25);
+}
+[data-theme='day'] .promo-section { background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+[data-theme='day'] footer, [data-theme='day'] .shop-footer { background: linear-gradient(135deg, #174ea6, #4a3fc0); border-radius: 30px 30px 0 0; }
+
+/* soft cards with a yellow accent */
+[data-theme='day'] .product-card, [data-theme='day'] .shop-product-card {
+  background: #ffffff; border: 2px solid #ffe08a; border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(23, 78, 166, 0.12);
+}
+[data-theme='day'] .product-card:hover, [data-theme='day'] .shop-product-card:hover {
+  border-color: #f5c542; box-shadow: 0 14px 34px rgba(245, 197, 66, 0.45);
+}
+[data-theme='day'] .category-card {
+  background: #ffffff; border: 2px solid #dbe7ff; border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(23, 78, 166, 0.1); transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+[data-theme='day'] .category-card:hover { transform: translateY(-6px); border-color: #f5c542; box-shadow: 0 12px 28px rgba(245, 197, 66, 0.4); }
+[data-theme='day'] .product-image, [data-theme='day'] .shop-product-image { background: linear-gradient(135deg, #eef4ff, #f6efff); }
+
+/* pressable arcade buttons */
+[data-theme='day'] .cart-button, [data-theme='day'] .shop-cart, [data-theme='day'] .shop-button,
+[data-theme='day'] .add-button, [data-theme='day'] .shop-product-info button,
+[data-theme='day'] .shop-content form button, [data-theme='day'] .fx-btn:not(.ghost) {
+  background: #f5c542; color: #174ea6; border-radius: 999px; border: none;
+  box-shadow: 0 4px 0 #d9a520; transition: transform 0.15s, box-shadow 0.15s;
+}
+[data-theme='day'] .cart-button:hover, [data-theme='day'] .shop-cart:hover, [data-theme='day'] .shop-button:hover,
+[data-theme='day'] .add-button:hover, [data-theme='day'] .shop-product-info button:hover,
+[data-theme='day'] .shop-content form button:hover, [data-theme='day'] .fx-btn:not(.ghost):hover {
+  background: #ffd75e; color: #174ea6; transform: translateY(-2px); box-shadow: 0 6px 0 #d9a520;
+}
+[data-theme='day'] .cart-button:active, [data-theme='day'] .shop-cart:active, [data-theme='day'] .shop-button:active,
+[data-theme='day'] .add-button:active, [data-theme='day'] .shop-product-info button:active,
+[data-theme='day'] .fx-btn:not(.ghost):active { transform: translateY(3px); box-shadow: 0 1px 0 #d9a520; }
+[data-theme='day'] .shop-filters button { border-radius: 999px; }
+[data-theme='day'] .shop-controls input { border-radius: 999px; padding-left: 20px; }
+
+[data-theme='day'] .auth-card, [data-theme='day'] .drawer { box-shadow: 0 14px 40px rgba(23, 78, 166, 0.18); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='day'] body::after { animation: none; }
+}

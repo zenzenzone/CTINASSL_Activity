@@ -1,39 +1,49 @@
-
 import { useState } from 'react'
-import './Shop.css'
+import { useSearchParams } from 'react-router-dom'
+import './shop.css'
+import products from './data/products.js'
+import ShopNavbar from './ShopNavbar.jsx'
+import ProductCard from './ProductCard.jsx'
 
-const products = [
-  { id: 1, name: 'Gaming Headset', category: 'Headsets', price: 1499, image: '/src/assets/headset.jpg' },
-  { id: 2, name: 'Mechanical Keyboard', category: 'Keyboards', price: 2499, image: '/src/assets/keyboard.jpg' },
-  { id: 3, name: 'Gaming Mouse', category: 'Accessories', price: 999, image: '/src/assets/mouse.jpg' },
-  { id: 4, name: 'Gaming Controller', category: 'Consoles', price: 1899, image: '/src/assets/controller.jpg' },
-  { id: 5, name: 'Gaming Console', category: 'Consoles', price: 24999, image: '/src/assets/console.jpg' },
-  { id: 6, name: 'Gaming Headset Pro', category: 'Headsets', price: 2999, image: '/src/assets/category-headset.jpg' },
-  { id: 7, name: 'RGB Keyboard', category: 'Keyboards', price: 3299, image: '/src/assets/category-keyboard.jpg' },
-  { id: 8, name: 'Gaming Accessories', category: 'Accessories', price: 1299, image: '/src/assets/category-accessories.jpg' },
-]
+const CATEGORIES = ['All', 'Consoles', 'Controllers', 'Disks', 'Peripherals']
+const MAX_PRICE = Math.ceil(Math.max(...products.map((p) => p.price)) / 500) * 500
+
+const SORTS = {
+  featured: (a, b) => a.id - b.id,
+  'price-low': (a, b) => a.price - b.price,
+  'price-high': (a, b) => b.price - a.price,
+  name: (a, b) => a.name.localeCompare(b.name),
+}
 
 function Shop() {
-  const [category, setCategory] = useState('All')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const category = searchParams.get('category') || 'All'
   const [search, setSearch] = useState('')
+  const [sort, setSort] = useState('featured')
+  const [maxPrice, setMaxPrice] = useState(MAX_PRICE)
 
-  const filteredProducts = products.filter((product) => {
-    const matchesCategory = category === 'All' || product.category === category
-    const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase())
-    return matchesCategory && matchesSearch
-  })
+  function setCategory(item) {
+    setSearchParams(item === 'All' ? {} : { category: item })
+  }
+
+  function clearAll() {
+    setSearchParams({})
+    setSearch('')
+    setSort('featured')
+    setMaxPrice(MAX_PRICE)
+  }
+
+  const filteredProducts = products
+    .filter((p) => category === 'All' || p.category === category)
+    .filter((p) => p.name.toLowerCase().includes(search.toLowerCase()))
+    .filter((p) => p.price <= maxPrice)
+    .sort(SORTS[sort])
+
+  const hasFilters = category !== 'All' || search || sort !== 'featured' || maxPrice < MAX_PRICE
 
   return (
     <div className="shop-page">
-      <header className="shop-navbar">
-        <a href="/" className="shop-logo">GAME<span>HUB</span></a>
-        <nav>
-          <a href="/">Home</a>
-          <a href="/shop">Shop</a>
-          <a href="/#categories">Categories</a>
-        </nav>
-        <a href="/cart" className="shop-cart">🛒 Cart</a>
-      </header>
+      <ShopNavbar />
 
       <section className="shop-banner">
         <span>GAMEHUB COLLECTION</span>
@@ -56,7 +66,7 @@ function Shop() {
           />
 
           <div className="shop-filters">
-            {['All', 'Consoles', 'Keyboards', 'Accessories', 'Headsets'].map((item) => (
+            {CATEGORIES.map((item) => (
               <button
                 key={item}
                 className={category === item ? 'active' : ''}
@@ -68,27 +78,48 @@ function Shop() {
           </div>
         </div>
 
+        <div className="shop-tools">
+          <label>
+            Sort by
+            <select value={sort} onChange={(e) => setSort(e.target.value)}>
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </label>
+
+          <label>
+            Max price: ₱{maxPrice.toLocaleString('en-PH')}
+            <input
+              type="range"
+              min="500"
+              max={MAX_PRICE}
+              step="500"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+            />
+          </label>
+
+          {hasFilters && (
+            <button className="clear-btn" onClick={clearAll}>Clear filters</button>
+          )}
+        </div>
+
         <div className="shop-grid">
           {filteredProducts.map((product) => (
-            <div className="shop-product-card" key={product.id}>
-              <div className="shop-product-image">
-                <img src={product.image} alt={product.name} />
-              </div>
-
-              <div className="shop-product-info">
-                <span>{product.category}</span>
-                <h3>{product.name}</h3>
-                <p>₱{product.price.toLocaleString('en-PH')}</p>
-                <button onClick={() => alert(product.name + ' added to cart!')}>
-                  ADD TO CART +
-                </button>
-              </div>
-            </div>
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
         {filteredProducts.length === 0 && (
-          <p className="no-products">No products found.</p>
+          <div className="no-products">
+            <h3>No products found</h3>
+            <p>Try a different search or loosen your filters.</p>
+            <button className="fx-btn" onClick={clearAll} style={{ margin: '16px auto 0' }}>
+              CLEAR FILTERS
+            </button>
+          </div>
         )}
       </main>
 
