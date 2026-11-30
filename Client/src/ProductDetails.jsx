@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import './shop.css'
-import products from './data/products.js'
+import { useProducts } from './ProductsContext.jsx'
 import { useCart } from './CartContext.jsx'
 import ShopNavbar from './ShopNavbar.jsx'
 import ProductCard from './ProductCard.jsx'
+import Status from './Status.jsx'
+import { onImgError } from './data/placeholders.js'
 
 const PERKS = [
   '🚚 Fast delivery within Metro Manila',
@@ -15,8 +17,20 @@ const PERKS = [
 function Details({ id }) {
   const navigate = useNavigate()
   const { addToCart } = useCart()
+  const { products, loading, error, reload } = useProducts()
   const [qty, setQty] = useState(1)
   const product = products.find((p) => p.id === id)
+
+  if (loading || error) {
+    return (
+      <div className="shop-page">
+        <ShopNavbar />
+        <main className="shop-content">
+          <Status loading={loading} error={error} onRetry={reload} />
+        </main>
+      </div>
+    )
+  }
 
   if (!product) {
     return (
@@ -53,7 +67,7 @@ function Details({ id }) {
         <div className="details-grid">
           <div className="details-image">
             {product.tag && <span className="details-tag">{product.tag}</span>}
-            <img src={product.image} alt={product.name} />
+            <img src={product.image} alt={product.name} onError={onImgError(product.category)} />
           </div>
 
           <div className="details-info">
@@ -107,7 +121,7 @@ function Details({ id }) {
 // key resets the quantity when you jump to another product
 function ProductDetails() {
   const { id } = useParams()
-  return <Details key={id} id={Number(id)} />
+  return <Details key={id} id={id} />
 }
 
 export default ProductDetails

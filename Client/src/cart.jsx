@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import './shop.css'
 import { useCart } from './CartContext.jsx'
 import ShopNavbar from './ShopNavbar.jsx'
+import { onImgError } from './data/placeholders.js'
 
 function Cart() {
   const { cart, updateQty, removeFromCart, total } = useCart()
@@ -23,7 +24,7 @@ function Cart() {
             {cart.map((item) => (
               <div className="shop-product-card" key={item.id} style={{ marginBottom: '20px' }}>
                 <div className="shop-product-image">
-                  <img src={item.image} alt={item.name} />
+                  <img src={item.image} alt={item.name} onError={onImgError(item.category)} />
                 </div>
                 <div className="shop-product-info">
                   <h3>{item.name}</h3>

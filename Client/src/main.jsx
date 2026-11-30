@@ -10,6 +10,7 @@ import App from './App.jsx'
 import { CartProvider } from './CartContext.jsx'
 import { ThemeProvider } from './ThemeContext.jsx'
 import { AuthProvider } from './AuthContext.jsx'
+import { ProductsProvider } from './ProductsContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -17,7 +18,9 @@ createRoot(document.getElementById('root')).render(
       <ThemeProvider>
         <AuthProvider>
           <CartProvider>
-            <App />
+            <ProductsProvider>
+              <App />
+            </ProductsProvider>
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>

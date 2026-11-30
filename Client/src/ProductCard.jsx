@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useCart } from './CartContext.jsx'
 import { tiltProps } from './tilt.js'
+import { onImgError } from './data/placeholders.js'
 
 function ProductCard({ product }) {
   const { addToCart } = useCart()
@@ -8,7 +9,7 @@ function ProductCard({ product }) {
   return (
     <div className="shop-product-card tilt" {...tiltProps}>
       <Link to={`/product/${product.id}`} className="shop-product-image">
-        <img src={product.image} alt={product.name} />
+        <img src={product.image} alt={product.name} onError={onImgError(product.category)} />
       </Link>
 
       <div className="shop-product-info">

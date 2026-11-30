@@ -1,26 +1,30 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import './shop.css'
-import products from './data/products.js'
+import { useProducts } from './ProductsContext.jsx'
 import ShopNavbar from './ShopNavbar.jsx'
 import ProductCard from './ProductCard.jsx'
+import Status from './Status.jsx'
 
 const CATEGORIES = ['All', 'Consoles', 'Controllers', 'Disks', 'Peripherals']
-const MAX_PRICE = Math.ceil(Math.max(...products.map((p) => p.price)) / 500) * 500
 
 const SORTS = {
-  featured: (a, b) => a.id - b.id,
+  featured: () => 0, // keeps the order from the database
   'price-low': (a, b) => a.price - b.price,
   'price-high': (a, b) => b.price - a.price,
   name: (a, b) => a.name.localeCompare(b.name),
 }
 
 function Shop() {
+  const { products, loading, error, reload } = useProducts()
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || 'All'
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('featured')
-  const [maxPrice, setMaxPrice] = useState(MAX_PRICE)
+  const [maxPriceRaw, setMaxPrice] = useState(null)
+
+  const MAX_PRICE = Math.max(500, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 500) * 500)
+  const maxPrice = maxPriceRaw ?? MAX_PRICE
 
   function setCategory(item) {
     setSearchParams(item === 'All' ? {} : { category: item })
@@ -30,7 +34,7 @@ function Shop() {
     setSearchParams({})
     setSearch('')
     setSort('featured')
-    setMaxPrice(MAX_PRICE)
+    setMaxPrice(null)
   }
 
   const filteredProducts = products
@@ -39,7 +43,8 @@ function Shop() {
     .filter((p) => p.price <= maxPrice)
     .sort(SORTS[sort])
 
-  const hasFilters = category !== 'All' || search || sort !== 'featured' || maxPrice < MAX_PRICE
+  const hasFilters =
+    category !== 'All' || search || sort !== 'featured' || (maxPriceRaw !== null && maxPriceRaw < MAX_PRICE)
 
   return (
     <div className="shop-page">
@@ -54,7 +59,7 @@ function Shop() {
       <main className="shop-content">
         <div className="shop-heading">
           <h2>Explore Our Products</h2>
-          <span>{filteredProducts.length} Products Found</span>
+          <span>{loading ? '...' : filteredProducts.length + ' Products Found'}</span>
         </div>
 
         <div className="shop-controls">
@@ -106,13 +111,15 @@ function Shop() {
           )}
         </div>
 
+        <Status loading={loading} error={error} onRetry={reload} />
+
         <div className="shop-grid">
           {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
-        {filteredProducts.length === 0 && (
+        {!loading && !error && filteredProducts.length === 0 && (
           <div className="no-products">
             <h3>No products found</h3>
             <p>Try a different search or loosen your filters.</p>

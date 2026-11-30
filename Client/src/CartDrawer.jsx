@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from './CartContext.jsx'
+import { onImgError } from './data/placeholders.js'
 
 // Change this number to move the "free shipping" goal
 const FREE_SHIPPING = 5000
@@ -43,7 +44,7 @@ function CartDrawer() {
           ) : (
             cart.map((item) => (
               <div className="drawer-item" key={item.id}>
-                <img src={item.image} alt={item.name} />
+                <img src={item.image} alt={item.name} onError={onImgError(item.category)} />
                 <div>
                   <strong>{item.name}</strong>
                   <span>₱{(item.price * item.qty).toLocaleString('en-PH')}</span>

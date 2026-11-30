@@ -4,7 +4,7 @@ const CartContext = createContext(null)
 
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem('gamehub-cart')) || []
+    return JSON.parse(localStorage.getItem('gamehub-cart-v2')) || []
   } catch {
     return []
   }
@@ -53,7 +53,7 @@ export function CartProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem('gamehub-cart', JSON.stringify(cart))
+      localStorage.setItem('gamehub-cart-v2', JSON.stringify(cart))
     } catch {
       // ignore storage errors
     }

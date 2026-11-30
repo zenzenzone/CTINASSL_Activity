@@ -16,7 +16,9 @@ import StarField from './StarField.jsx'
 import Reveal from './Reveal.jsx'
 import CartDrawer from './CartDrawer.jsx'
 import { tiltProps } from './tilt.js'
-import products, { discImage } from './data/products.js'
+import { discImage, onImgError } from './data/placeholders.js'
+import { useProducts } from './ProductsContext.jsx'
+import Status from './Status.jsx'
 import { useCart } from './CartContext.jsx'
 import consoleImg from './assets/console.jpg'
 import controllerImg from './assets/controller.jpg'
@@ -38,6 +40,7 @@ function handleHeroMove(e) {
 
 function App() {
   const { addToCart, itemCount, openDrawer } = useCart()
+  const { products, loading, error, reload } = useProducts()
   const featured = products.slice(0, 4)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -128,13 +131,15 @@ function App() {
               <span className="product-count">{featured.length} Products</span>
             </div>
 
+            <Status loading={loading} error={error} onRetry={reload} />
+
             <div className="product-grid">
               {featured.map((product) => (
                 <div className="product-card tilt" key={product.id} {...tiltProps}>
-                  <span className="product-tag">{product.tag}</span>
+                  {product.tag && <span className="product-tag">{product.tag}</span>}
 
                   <div className="product-image">
-                    <img src={product.image} alt={product.name} />
+                    <img src={product.image} alt={product.name} onError={onImgError(product.category)} />
                   </div>
 
                   <div className="product-info">
