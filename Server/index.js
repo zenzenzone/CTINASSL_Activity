@@ -2,6 +2,8 @@ require('dotenv').config()
 const express = require('express')
 const mongoose = require('mongoose')
 const cors = require('cors')
+// Add this near your other route imports
+const userRoutes = require('./routes/userRoutes');
 
 const app = express()
 
@@ -10,6 +12,8 @@ app.use(express.json())
 
 app.get('/api/health', (req, res) => res.json({ ok: true }))
 app.use('/api/products', require('./routes/products'))
+
+app.use('/api/users', userRoutes);
 
 // unknown route
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }))
